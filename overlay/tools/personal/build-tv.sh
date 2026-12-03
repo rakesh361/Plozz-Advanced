@@ -9,8 +9,9 @@ output="$(mktemp -d "$build_root/build-XXXXXXXX")"
 main() {
 echo "Build evidence: $output"
 python3 tools/personal/verify-source.py
-xcodebuild -version
-if ! xcodebuild -version | head -n1 | grep -Eq '^Xcode 27\.'; then
+xcode_version="$(xcodebuild -version)"
+printf '%s\n' "$xcode_version"
+if [[ "$xcode_version" != 'Xcode 27.'* ]]; then
   echo 'This baseline requires full Xcode 27 with the tvOS SDK.' >&2
   exit 1
 fi
