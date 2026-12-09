@@ -21,9 +21,11 @@ TYPES = {'devicetypes': [{'name': 'Apple TV 4K (at 1080p)', 'identifier': 'tv-ty
 
 
 class SimulatorTests(unittest.TestCase):
-    def test_workflow_prepares_source_device_and_exports_identifier(self):
+    def test_workflow_prepares_device_after_build_and_passes_it_to_tests(self):
         workflow = (ROOT / '.github/workflows/build.yml').read_text()
-        step = workflow.split('      - name: Prepare matching Apple TV simulator\n')[1]
+        before_tests, step = workflow.split('      - name: Test Advanced features and version display\n')
+        self.assertIn('      - name: Build unsigned tvOS IPA\n', before_tests)
+        self.assertNotIn('--prepare', before_tests)
         block = step.split('        run: |\n')[1].split('      - name:')[0]
         script = '\n'.join(line[10:] for line in block.splitlines())
         with tempfile.TemporaryDirectory() as directory:
@@ -33,18 +35,16 @@ class SimulatorTests(unittest.TestCase):
             (personal / 'environment.sh').write_text('test -d tools/personal || return 1\n')
             (personal.parent / 'select-ci-tvos-simulator.py').write_text(
                 'import sys\nassert sys.argv[1:] == ["--sdk-version", "27.0", "--prepare"]\nprint("fixture")\n')
+            (personal / 'test-tv.sh').write_text('test "$PLOZZ_SIM_ID" = fixture\n')
             (root / 'xcrun').write_text('#!/bin/sh\necho 27.0\n')
             (root / 'xcrun').chmod(0o755)
-            envfile = root / 'github-env'
             result = subprocess.run(['bash', '-c', script], cwd=root, capture_output=True,
-                env={**os.environ, 'PATH': str(root) + os.pathsep + os.environ['PATH'],
-                     'GITHUB_ENV': str(envfile)})
+                env={**os.environ, 'PATH': str(root) + os.pathsep + os.environ['PATH']})
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(envfile.read_text(), 'PLOZZ_SIM_ID=fixture\n')
 
     @patch.object(simulator.subprocess, 'run')
     @patch.object(simulator, 'simctl_list', return_value=READY)
-    def test_existing_device_boots_before_build(self, listing, run):
+    def test_existing_device_is_boot_checked(self, listing, run):
         self.assertEqual(simulator.prepare_device('27.0')[0], 'fixture')
         run.assert_called_once_with(['xcrun', 'simctl', 'bootstatus', 'fixture', '-b'],
                                     stdout=simulator.sys.stderr, check=True, timeout=300)
