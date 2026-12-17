@@ -135,7 +135,7 @@ index baaa25a..c91a479 100644
          # Background audio keeps music playing while the user browses other
          # screens or the tvOS screensaver starts. Required for the music MVP's
          # background/Now-Playing behaviour (AVAudioSession .playback).
-@@ -360,6 +363,9 @@ targets:
+@@ -360,5 +363,8 @@ targets:
          PlozzReleaseID: "$(PLOZZ_RELEASE_ID)"
          PlozzReleaseVersion: "$(PLOZZ_RELEASE_VERSION)"
          PlozzDevelopmentFeature: "$(PLOZZ_DEV_FEATURE)"
@@ -144,4 +144,3 @@ index baaa25a..c91a479 100644
 +        PlozzPersonalUpstreamBuild: "${PLOZZ_PERSONAL_UPSTREAM_BUILD}"
          UILaunchScreen: {}
          UIRequiresFullScreen: false
-         BGTaskSchedulerPermittedIdentifiers:
