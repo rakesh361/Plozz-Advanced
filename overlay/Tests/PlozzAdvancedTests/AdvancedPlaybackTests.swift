@@ -151,7 +151,10 @@ final class AdvancedPlaybackTests: XCTestCase {
                     advanced: .init(spatialAudio: true, dolbyVisionFEL: true),
                     losslessAudioEnabled: lossless, dolbyVisionFELConversion: true, readAhead: buffer)
                 XCTAssertEqual(options.audioBridgeMode, lossless ? .lossless : .surroundCompat)
-                XCTAssertEqual(options.sessionCacheByteBudget, buffer == .automatic ? nil : Int.max)
+                let baseline = PlozzigenVideoEngine.onDemandLoadOptions(
+                    losslessAudioEnabled: lossless, dolbyVisionFELConversion: true, readAhead: buffer)
+                XCTAssertEqual(options.sessionCacheByteBudget, baseline.sessionCacheByteBudget)
+                XCTAssertEqual(options.forwardBufferSegments, baseline.forwardBufferSegments)
                 XCTAssertFalse(options.progressiveSegmentDelivery)
             }
         }

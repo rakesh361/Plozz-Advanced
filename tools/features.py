@@ -112,8 +112,9 @@ def enable(root, engine_lock=None):
          '            advanced: advancedPlaybackPreference(),\n            losslessAudioEnabled: losslessAudioPreference(),'),
         ('    nonisolated static func onDemandLoadOptions(\n',
          '    nonisolated static func onDemandLoadOptions(\n        advanced: AdvancedPlaybackSettings = .disabled,\n'),
-        ('        options.sessionCacheByteBudget = readAhead == .automatic ? nil : Int.max',
-         '        options.sessionCacheByteBudget = readAhead == .automatic ? nil : Int.max\n        AdvancedPlaybackOptions.apply(advanced, policy: outputPolicy, to: &options)'),
+        # Anchor to the FEL decision itself, not the independently evolving read-ahead API.
+        ('        options.foldsDolbyVisionFEL = convertsFEL\n        options.dolbyVisionHandling = convertsFEL ? .profile7KnownLayers : .profile7MELOnly',
+         '        options.foldsDolbyVisionFEL = convertsFEL\n        options.dolbyVisionHandling = convertsFEL ? .profile7KnownLayers : .profile7MELOnly\n        AdvancedPlaybackOptions.apply(advanced, policy: outputPolicy, to: &options)'),
     ])
     edit(root, 'Sources/FeatureSettings/ExternalPlayerSettingsView.swift', [
         ('        ExternalPlayerSettingsRows.advanced(model: model)',

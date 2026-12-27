@@ -38,10 +38,7 @@ diff --git a/Tests/CoreModelsTests/AppVersionIdentityTests.swift b/Tests/CoreMod
 index 81da59f..d25c845 100644
 --- a/Tests/CoreModelsTests/AppVersionIdentityTests.swift
 +++ b/Tests/CoreModelsTests/AppVersionIdentityTests.swift
-@@ -2,6 +2,60 @@ import XCTest
- @testable import CoreModels
- 
- final class AppVersionIdentityTests: XCTestCase {
+@@ -5,3 +5,57 @@ final class AppVersionIdentityTests: XCTestCase {
 +    func testPersonalReleaseShowsUpstreamNumberWhileRetainingInstallationBuild() {
 +        let identity = AppVersionIdentity(infoDictionary: [
 +            "CFBundleIdentifier": "com.thatcube.Plozz.personal-advanced",
@@ -103,7 +100,7 @@ diff --git a/tools/generate-project.sh b/tools/generate-project.sh
 index f604034..1dab09e 100755
 --- a/tools/generate-project.sh
 +++ b/tools/generate-project.sh
-@@ -47,6 +47,8 @@ install_apple_build_lease_traps
+@@ -47,5 +47,7 @@ install_apple_build_lease_traps
  # literal token, which would break the canonical bundle id.
  export PLOZZ_ID_SUFFIX="${PLOZZ_ID_SUFFIX:-}"
  export PLOZZ_NAME_SUFFIX="${PLOZZ_NAME_SUFFIX:-}"
@@ -111,7 +108,6 @@ index f604034..1dab09e 100755
 +export PLOZZ_PERSONAL_UPSTREAM_BUILD="${PLOZZ_PERSONAL_UPSTREAM_BUILD:-}"
  export PLOZZ_PAIRING_SERVICE_TYPE="${PLOZZ_PAIRING_SERVICE_TYPE:-_plozz-pair._tcp}"
  export PLOZZ_URL_SCHEME="${PLOZZ_URL_SCHEME:-plozz}"
- # tvOS entitlements paths — canonical by default. A --branded build overrides
 @@ -80,6 +82,8 @@ generation_signature="$(
      printf '%s\n' \
        "PLOZZ_ID_SUFFIX=${PLOZZ_ID_SUFFIX}" \
